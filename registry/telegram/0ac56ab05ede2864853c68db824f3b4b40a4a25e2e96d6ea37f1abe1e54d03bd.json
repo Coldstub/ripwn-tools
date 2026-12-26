@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "image_sha256": "0ac56ab05ede2864853c68db824f3b4b40a4a25e2e96d6ea37f1abe1e54d03bd",
+  "image_size": 268992552,
+  "pe": {
+    "machine": "x64",
+    "time_date_stamp": "0x6B29ADCA",
+    "size_of_image": "0x10644000"
+  },
+  "product": "telegram-desktop",
+  "version": "7.5.4.0",
+  "label": "Telegram Desktop 7.5.4 x64, vendor Release, signed (GlobalSign EV, Telegram FZ-LLC)",
+  "signature": {
+    "status": "Valid",
+    "signer_subject": "CN=Telegram FZ-LLC, O=Telegram FZ-LLC, L=Dubai, S=Dubai, C=AE",
+    "signer_issuer": "CN=GlobalSign GCC R45 EV CodeSigning CA 2020, O=GlobalSign nv-sa, C=BE",
+    "signer_thumbprint": "C8CB11E5352916312801039AEDC5F9E8C78E48D8"
+  },
+  "source_reference": {
+    "repo": "https://github.com/telegramdesktop/tdesktop",
+    "tag": "v7.5.4",
+    "note": "Exact tag match. Overlay gate sources at media_view_overlay_widget.cpp:1475-1503 (hasCopyMediaRestriction) and 1489-1503 (showCopyMediaRestriction). saveAs calls both at media_view_overlay_widget.cpp:3496-3500. Chat-view gate at PeerData::allowsForwarding (dispatcher, with per-class peer tests inlined) and HistoryItem::forbidsSaving at history_item.cpp:3529. Screenshot protection at media_view_overlay_protection.cpp:31-35 with Platform::SetWindowScreenshotProtection inlined from platform/win/specific_win.cpp:514. Structure byte-identical to 7.5.3 for sites 1-4 (same orig prefix); site 5 differs only in two IAT rel32 displacements (2E5ED20C/235ED20C here vs FE12CA0C/F312CA0C in 7.5.3). All orig signatures are prefixes (functions are 95..701 bytes, larger than the engine's 128-byte PATCH_ORIG_MAX); every signature ends on an instruction boundary verified via dumpbin.",
+    "local": "telegram_restrict_saving_re/source_ref/tdesktop-v7.5.4"
+  },
+  "ida_mcp": {
+    "image_base": "0x140000000",
+    "md5": "e7a4b00c89cde934f23b61030636cbd3"
+  },
+  "status": "verified",
+  "verified": {
+    "date": "2026-12-25",
+    "method": "tg_noforwards_patch --check --all against live processes; byte-for-byte RPM match at every site against record's orig",
+    "evidence": [
+      {
+        "pid": 29608,
+        "image": "Telegram_7.5.4.exe",
+        "base": "0x7FF6BBCA0000",
+        "workdir": "throwaway -workdir (sidesteps the single-instance mutex)",
+        "result": "5/5 original",
+        "log": "captured at verification time; not shipped (see release notes)"
+      },
+      {
+        "pid": 27380,
+        "image": "Telegram.exe",
+        "base": "0x7FF6D3860000",
+        "workdir": "operator's own install (auto-updated to this version)",
+        "result": "5/5 original",
+        "log": "captured at verification time; not shipped (see release notes)"
+      }
+    ]
+  },
+  "sites": [
+    {
+      "rva": "0x02CB1930",
+      "sets": [
+        "default",
+        "all"
+      ],
+      "name": "OverlayWidget::hasCopyMediaRestriction (entry)",
+      "patch_asm": "xor al, al ; ret",
+      "note": "Mediaview save-path decision gate. Covers saveAs, downloadMedia, computeSaveButtonVisible, every overlay context-menu copy/save item. Also neutralises _screenshotProtected and story download gating (accepted tradeoff). Function sub_142CB1930 size 0x111 (273 B, larger than the engine's 128-byte orig cap); signature is the 37-byte prologue through the jz that bails to the non-story path, byte-identical to 7.5.3.",
+      "orig": "48895C24104889742418574883EC20488BF90FB6F2488B89380C00004885C90F8491000000",
+      "patch": "32C0C3"
+    },
+    {
+      "rva": "0x02CB1A50",
+      "sets": [
+        "all"
+      ],
+      "name": "OverlayWidget::showCopyMediaRestriction (entry)",
+      "patch_asm": "xor al, al ; ret",
+      "note": "Toast wrapper; first instruction calls hasCopyMediaRestriction, so this is redundant with the overlay gate. Patched anyway for OPSEC against direct callers. Function sub_142CB1A50 size 0x2BD (701 B); signature is the 41-byte prologue through the jz that bails when hasCopyMediaRestriction returned false, byte-identical to 7.5.3.",
+      "orig": "48895C2408555657488D6C24B94881ECB0000000488BD933F6897577E8BFFEFFFF84C00F8481020000",
+      "patch": "32C0C3"
+    },
+    {
+      "rva": "0x019C0CF0",
+      "sets": [
+        "default",
+        "all"
+      ],
+      "name": "PeerData::allowsForwarding (peer dispatcher)",
+      "patch_asm": "mov al, 1 ; ret",
+      "note": "Chat-view A1. HistoryInner::hasCopyRestriction and HistoryInner::hasCopyMediaRestriction are inlined into every caller; both ultimately call this dispatcher (with per-class tests for channel/chat/user inlined). Patching it to always return true neutralises the peer-wide NoForwards block. Item-level HistoryItem::forbidsForward is still inlined (no standalone function), so individual messages carrying MessageFlag::NoForwards can still fire hasCopyRestriction via the `item && item->forbidsForward()` half; usually those appear together with the peer block and this patch covers the common case. Function sub_1419C0CF0 size 0x6A (106 B); signature is the 45-byte dispatcher prefix through the channel-branch's `mov al, 1 ; ret`, byte-identical to 7.5.3.",
+      "orig": "440FB6410E33C04584C0488BD18BC8480F44CA4885C974158B89200200000FBAE11D72430FBAE11E723DB001C3",
+      "patch": "B001C3"
+    },
+    {
+      "rva": "0x023E6470",
+      "sets": [
+        "default",
+        "all"
+      ],
+      "name": "HistoryItem::forbidsSaving (entry)",
+      "patch_asm": "xor al, al ; ret",
+      "note": "Chat-view A2. Returns true if the message has MessageFlag::NoForwards (bit 0x20000 at _flags+0x28) OR _media says TTL/paid-media disallow saving. Patching to always return false neutralises the chat-view hasCopyMediaRestriction half that deals with per-message save blocks. Accepted tradeoff: also disables TTL and paid-media save restrictions for the same code path. Function sub_1423E6470 size 0x5F (95 B); signature is the 46-byte prologue through the second `mov rcx, [rbx+60h]`, byte-identical to 7.5.3. Source: history_item.cpp:3529.",
+      "orig": "40534883EC208B4128488BD9480FBAE0117244488B49604885C9740E488B01FF90680100004885C0752D488B4B60",
+      "patch": "32C0C3"
+    },
+    {
+      "rva": "0x02CA98B2",
+      "sets": [
+        "default",
+        "all"
+      ],
+      "name": "OverlayWidget::applyScreenshotProtection (skip enable branch)",
+      "patch_asm": "nop ; nop",
+      "note": "B site. OverlayWidget::applyScreenshotProtection with Platform::SetWindowScreenshotProtection inlined (owner sub_142CA9880 size 0x92). The `jnz +0x0E` at RVA 0x02CA98B2 branches to the WDA_EXCLUDEFROMCAPTURE/WDA_MONITOR enable path when (_screenshotProtected || _retireProtectedWindow); NOPing it forces the function through the WDA_NONE disable tail-call every call. Fresh runs never enable capture protection; previously-enabled sessions converge to WDA_NONE on the next refresh. Side effect: also neutralises _screenshotProtected handling for screen-recording-sensitive stories and the SMTC thumbnail suppressor. 31-byte signature covers the jnz through `test eax, eax ; jnz`, byte-identical to 7.5.3 except for two IAT rel32 displacements. Source: media_view_overlay_protection.cpp:31-35 + platform/win/specific_win.cpp:514.",
+      "orig": "750E33D24883C4205B48FF252E5ED20CBA11000000FF15235ED20C85C07514",
+      "patch": "9090"
+    }
+  ]
+}

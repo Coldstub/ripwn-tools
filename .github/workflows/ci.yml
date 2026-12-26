@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-build:
+    name: build + smoke (windows-latest, x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: MSVC x64 developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Show toolchain versions
+        run: |
+          clang-cl --version
+          dumpbin /? | findstr /i "version"
+
+      - name: Build ripwn.exe
+        run: scripts\build.cmd
+        # /W4 /WX in build.cmd — any warning fails the build
+
+      - name: Confirm binary layout
+        run: |
+          dir bin
+          if not exist bin\ripwn.exe (
+            echo build.cmd did not produce bin\ripwn.exe
+            exit /b 1
+          )
+
+      - name: Smoke --version
+        run: bin\ripwn.exe --version
+
+      - name: Smoke --help
+        run: bin\ripwn.exe --help
+
+      - name: Smoke toolkit gate (bare run must refuse with usage)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath bin\ripwn.exe -PassThru -Wait -NoNewWindow
+          if ($p.ExitCode -ne 1) {
+            Write-Error "bare run should exit 1 (toolkit gate); got $($p.ExitCode)"
+            exit 1
+          }
+
+      - name: Smoke --tg --list-builds (registry parses)
+        run: bin\ripwn.exe --tg --list-builds
+
+      - name: verify_sites — schema + envelope on every record (no binary needed)
+        # --schema-only parses every registry/*/*.json and runs the engine's
+        # envelope check (schema=1, <=8 sites, orig<=128, patch<=16<=orig, set
+        # names). Per-binary byte + instruction-boundary checks need a real
+        # Telegram.exe and run locally.
+        run: python scripts\verify_sites.py --registry registry --schema-only

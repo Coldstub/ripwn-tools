@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "image_sha256": "cee6f5f0e1f9556e827fb65c9eb422dbee3eca7b7723a29d6f1502756e6ca666",
+  "image_size": 250053160,
+  "pe": {
+    "machine": "x64",
+    "time_date_stamp": "0x6AD91CC2",
+    "size_of_image": "0x0F3CA000"
+  },
+  "product": "telegram-desktop",
+  "version": "7.3.3.0",
+  "label": "Telegram Desktop 7.3.3 x64, vendor Release, signed (td-portable-win-x64-7.3.3.zip)",
+  "source_reference": {
+    "repo": "https://github.com/telegramdesktop/tdesktop",
+    "tag": "v7.3.3",
+    "note": "Vendor Release build inlines the three peer tests into one PeerData::allowsForwarding; the per-class gates are gone and the overlay save path is not patched here (use the 7.5.3-style hasCopyMediaRestriction gate when adapting).",
+    "local": "telegram_restrict_saving_re/source_ref/tdesktop-v7.5.2"
+  },
+  "status": "sites_approved",
+  "sites": [
+    {
+      "rva": "0x01675EA0",
+      "sets": [
+        "default",
+        "all"
+      ],
+      "name": "PeerData::allowsForwarding (all peer types inlined)",
+      "patch_asm": "mov al, 1 ; ret",
+      "note": "static in the write-up; bytes confirmed in the file",
+      "orig": "440FB6410E33C04584C0488BD18BC8480F44CA4885C974158B89180200000FBAE11D72430FBAE11E723DB001C34180F802488BC8480F44CA4885C9740F8B81E801000048C1E814F6D02401C34180F801480F44C24885C0740E8B8080020000C1E808F6D02401C332C0C3",
+      "patch": "B001C3"
+    },
+    {
+      "rva": "0x01F04E71",
+      "sets": [
+        "all"
+      ],
+      "name": "HistoryItem::forbidsSaving, the NoForwards branch",
+      "patch_asm": "nop ; nop",
+      "note": "static in the write-up; bytes confirmed in the file",
+      "orig": "7244",
+      "patch": "9090"
+    }
+  ]
+}

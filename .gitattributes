@@ -1,0 +1,34 @@
+# Line endings must be byte-stable across Windows and Linux checkouts because
+# hashes.txt catalogs the on-disk bytes of every tracked file.  Default: LF.
+# The two exceptions are the Windows scripts that cmd.exe runs: those must be
+# CRLF or cmd.exe miscounts bytes in long scripts.
+
+# Default: let git normalise, store LF
+*                       text=auto eol=lf
+
+# Explicit text with LF line endings (hash-stable across OS)
+*.c                     text eol=lf
+*.h                     text eol=lf
+*.py                    text eol=lf
+*.md                    text eol=lf
+*.json                  text eol=lf
+*.yml                   text eol=lf
+*.yaml                  text eol=lf
+*.txt                   text eol=lf
+LICENSE                 text eol=lf
+.gitignore              text eol=lf
+.gitattributes          text eol=lf
+
+# Windows batch files need CRLF
+*.cmd                   text eol=crlf
+*.bat                   text eol=crlf
+*.ps1                   text eol=crlf
+
+# Binaries that may show up in the tree (none tracked today, but a release
+# asset sitting locally should never be touched by eol conversion)
+*.exe                   binary
+*.obj                   binary
+*.lib                   binary
+*.dll                   binary
+*.pdb                   binary
+*.zip                   binary

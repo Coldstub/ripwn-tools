@@ -1,0 +1,41 @@
+# Build outputs — binaries never enter history; release artifacts attach to GitHub Releases
+bin/
+*.exe
+*.obj
+*.lib
+*.exp
+*.pdb
+*.ilk
+
+# Release artifacts staged locally by scripts/make_release.ps1 — attach to GitHub Releases, never commit
+ripwn-*-win-*.zip
+ripwn-*-win-*.zip.sha256
+SHA256SUMS
+dist/
+
+# Test stand-ins (rebuilt by tests/fixtures/build_tests.cmd from the two real Telegram.exe argv)
+tests/fixtures/build/
+
+# Build scratch (reserved; keep out of history even if used later)
+build/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local logs and scratch notes
+*.log
+work/
+
+# IDA / debuggers / memory
+*.i64
+*.idb
+*.dmp
+*.raw
+*.mem
+
+# Editor + OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

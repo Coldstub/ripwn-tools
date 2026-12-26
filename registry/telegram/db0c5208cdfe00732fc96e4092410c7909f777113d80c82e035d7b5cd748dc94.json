@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "image_sha256": "db0c5208cdfe00732fc96e4092410c7909f777113d80c82e035d7b5cd748dc94",
+  "image_size": 255685632,
+  "pe": {
+    "machine": "x64",
+    "time_date_stamp": "0x6AD9ED2C",
+    "size_of_image": "0x0F935000"
+  },
+  "product": "telegram-desktop",
+  "version": "7.3.3.0",
+  "label": "Telegram Desktop 7.3.3 x64, MinSizeRel, unsigned (the build the write-up analyses)",
+  "source_reference": {
+    "repo": "https://github.com/telegramdesktop/tdesktop",
+    "tag": "v7.3.3",
+    "note": "Analysed build; the write-up (telegram_restrict_saving_re/README.md section 7) documents how every site below was recovered.",
+    "local": "telegram_restrict_saving_re/source_ref/tdesktop-v7.5.2"
+  },
+  "status": "sites_approved",
+  "sites": [
+    {
+      "rva": "0x015D0EF8",
+      "sets": [
+        "default",
+        "all"
+      ],
+      "name": "ChannelData::allowsForwarding",
+      "patch_asm": "mov eax, 1 ; ret",
+      "note": "runtime-tested in the write-up, section 6",
+      "orig": "8B81E801000048C1E814F6D02401C3",
+      "patch": "B801000000C3"
+    },
+    {
+      "rva": "0x0159A958",
+      "sets": [
+        "all"
+      ],
+      "name": "ChatData::allowsForwarding",
+      "patch_asm": "mov al, 1 ; ret",
+      "note": "static in the write-up; bytes confirmed in the file",
+      "orig": "8B8180020000C1E808F6D02401C3",
+      "patch": "B001C3"
+    },
+    {
+      "rva": "0x017E4F6C",
+      "sets": [
+        "all"
+      ],
+      "name": "UserData::allowsForwarding",
+      "patch_asm": "mov al, 1 ; ret",
+      "note": "static in the write-up; bytes confirmed in the file",
+      "orig": "8B91180200000FBAE21D72090FBAE21E7203B001C332C0C3",
+      "patch": "B001C3"
+    },
+    {
+      "rva": "0x016C2CE4",
+      "sets": [
+        "all"
+      ],
+      "name": "PeerData::allowsForwarding (dispatcher)",
+      "patch_asm": "mov al, 1 ; ret",
+      "note": "static in the write-up; bytes confirmed in the file",
+      "orig": "40534883EC20488BD9E89E0300004885C0740D488BC84883C4205BE968221200",
+      "patch": "B001C3"
+    },
+    {
+      "rva": "0x01FC1368",
+      "sets": [
+        "all"
+      ],
+      "name": "HistoryItem::forbidsForward",
+      "patch_asm": "xor eax, eax ; ret",
+      "note": "static in the write-up; bytes confirmed in the file",
+      "orig": "8B412848C1E8112401C3",
+      "patch": "31C0C3"
+    }
+  ]
+}
