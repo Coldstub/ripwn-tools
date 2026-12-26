@@ -1,5 +1,7 @@
 # ripwn
 
+[![ci](https://github.com/Coldstub/ripwn-tools/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Coldstub/ripwn-tools/actions/workflows/ci.yml)
+
 **Reverse · Build · Break · Document.** A monorepo of small CLI utilities for
 authorised reverse-engineering and systems-programming work on Windows. One
 binary, one subtool per `--<tag>` flag, one place to add the next one.

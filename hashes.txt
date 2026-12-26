@@ -3,12 +3,12 @@
 # refresh: python -c "<see scripts/regen_hashes.py>"
 
 f954323be40d35e5dd5cfa4c9755fd538a2363a7fd32930931303d94bd0fbd9c        1299  .gitattributes
-97e9c60646173abe71b1bd079e8b499e1ff0fc41e0bc7d612d32197b9507e9d1        2831  .github/workflows/ci.yml
+646c92b5f41b1bf955913e48164553483f290ae7de6477576dcff1d672dad33f        1840  .github/workflows/ci.yml
 eeb7176a6dd2cbf2fa02a4a2dce75a854d67caea13faf230dae1dc91f10c3d0b         680  .gitignore
 16327611e9e006aab3a2a2488370bab94af4054ef8e8c3a1a38eb6d103cd917c        5246  CHANGELOG.md
 85a2a085a28f690319d26ac9559e63cf59a967c4195f9d133fc4884862933c32        5844  CONTRIBUTING.md
 32b94b088be70655b53e1f23ecc27e828b71ee4e17c20e90e3d21647611141f3        1075  LICENSE
-ae0d7532ce869b6634e0115eea1e346b438dbe2d130644c46e94cb22c201f192        5293  README.md
+e33ba3e4235a2f91b8c4ab366b54c1b25badd77cb53b59bd88e8136684ed7a2c        5456  README.md
 9bfe3803a077ba2ccfc344b6da386531955bd5249dc4f42ca3cedf5509a982fe        5949  docs/architecture.md
 8ce10e286e35ee98d7a33e23b0fffdb2478a2b9577f3b3154d008d5b5e55dd55        3021  docs/development/building.md
 7911bc82d3bd9dd03078c3ada36d7b0588b4b3fac3b0fa8ad4618064a3cfd6d5        5719  docs/development/testing.md
