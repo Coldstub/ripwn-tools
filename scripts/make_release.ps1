@@ -57,15 +57,29 @@ if ($Rebuild -or -not (Test-Path (Join-Path $repo 'bin\ripwn.exe'))) {
     if ($LASTEXITCODE -ne 0) { throw "build.cmd exited $LASTEXITCODE" }
 }
 
-$exe = Join-Path $repo 'bin\ripwn.exe'
-if (-not (Test-Path $exe)) { throw "missing $exe" }
+if ($Rebuild -or -not (Test-Path (Join-Path $repo 'bin\ripwn-quill.exe'))) {
+    Say 'building ripwn-quill.exe'
+    if (-not $env:VCVARS64) {
+        throw 'VCVARS64 is not set; cannot invoke apps\ripwn-quill\build.cmd'
+    }
+    & cmd /c "call `"$env:VCVARS64`" >nul && cd /d `"$repo`" && call apps\ripwn-quill\build.cmd"
+    if ($LASTEXITCODE -ne 0) { throw "apps\ripwn-quill\build.cmd exited $LASTEXITCODE" }
+}
 
-$reportedVersion = (& $exe --version 2>&1) -join ' '
-Say "binary reports: $reportedVersion"
+$exe      = Join-Path $repo 'bin\ripwn.exe'
+$exeQuill = Join-Path $repo 'bin\ripwn-quill.exe'
+if (-not (Test-Path $exe))      { throw "missing $exe" }
+if (-not (Test-Path $exeQuill)) { throw "missing $exeQuill" }
+
+$reportedVersion      = (& $exe --version 2>&1) -join ' '
+$reportedVersionQuill = (& $exeQuill --version 2>&1) -join ' '
+Say "ripwn.exe reports:        $reportedVersion"
+Say "ripwn-quill.exe reports:  $reportedVersionQuill"
 $want = $Version.TrimStart('v')
 if ($reportedVersion -notmatch [regex]::Escape($want)) {
-    Say "WARNING: binary does not advertise $want ($reportedVersion)" Yellow
+    Say "WARNING: ripwn.exe does not advertise $want ($reportedVersion)" Yellow
 }
+# ripwn-quill has its own version cadence; do not gate on it.
 
 # ---------- Stage
 $stage = Join-Path $env:TEMP "ripwn-stage-$want-$([Guid]::NewGuid().ToString('N').Substring(0,8))"
@@ -74,8 +88,9 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $stage 'bin')               -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $stage 'registry\telegram') -Force | Out-Null
 
-    Copy-Item -LiteralPath $exe                            -Destination (Join-Path $stage 'bin\ripwn.exe') -Force
-    Copy-Item -LiteralPath (Join-Path $repo 'LICENSE')     -Destination $stage                             -Force
+    Copy-Item -LiteralPath $exe                            -Destination (Join-Path $stage 'bin\ripwn.exe')       -Force
+    Copy-Item -LiteralPath $exeQuill                       -Destination (Join-Path $stage 'bin\ripwn-quill.exe') -Force
+    Copy-Item -LiteralPath (Join-Path $repo 'LICENSE')     -Destination $stage                                   -Force
     Get-ChildItem -LiteralPath (Join-Path $repo 'registry\telegram') -Filter '*.json' -File |
         Copy-Item -Destination (Join-Path $stage 'registry\telegram') -Force
 
@@ -86,6 +101,7 @@ ripwn $Version (Windows x64)
 Installed layout (relative to this directory):
 
     bin\ripwn.exe
+    bin\ripwn-quill.exe
     registry\telegram\<sha256>.json
     LICENSE
 
@@ -94,6 +110,13 @@ Add bin\ to PATH (the installer does this automatically), then:
     ripwn --help
     ripwn --tg --list-builds
     ripwn --tg --check --all --pid <telegram-pid>
+
+    ripwn-quill --help
+    ripwn-quill --tcp 127.0.0.1:9444 status
+
+Sibling binaries: ripwn.exe (the --tg toolkit) and ripwn-quill.exe (the
+loveletter operator console) share the install directory and the brand,
+nothing else. See docs/architecture.md for why.
 
 Full documentation: https://github.com/Coldstub/ripwn-tools
 

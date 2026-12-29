@@ -1,14 +1,16 @@
 # ripwn documentation
 
-Reverse-engineering and systems-programming utilities for Windows. One binary,
-one subtool per `--<tag>` flag, one record format per subtool, one documentation
-tree. This page is the map.
+Reverse-engineering and systems-programming utilities for Windows. A main
+`ripwn.exe` dispatches subtools through `--<tag>` flags; standalone sibling
+binaries (`ripwn-quill` today) ship in the same install directory and are
+invoked by name. This page is the map.
 
 ## Tools
 
-| Tool | What it does | Reference |
-|---|---|---|
-| `--tg` | RAM patcher for Telegram Desktop x64 "Restrict saving content" (noforwards) gates. File on disk is never written; restart restores. | [tools/telegram.md](tools/telegram.md) |
+| Tool | Invocation | What it does | Reference |
+|---|---|---|---|
+| Telegram noforwards patcher | `ripwn --tg` | RAM patcher for Telegram Desktop x64 "Restrict saving content" (noforwards) gates. File on disk is never written; restart restores. | [tools/telegram.md](tools/telegram.md) |
+| Loveletter operator console | `ripwn-quill` | Terminal client for the `LLR1` control contract — unix socket or loopback TCP; one-shot for agents, interactive for teammates. | [tools/quill.md](tools/quill.md) |
 
 ## Reverse-engineering research
 

@@ -9,6 +9,64 @@ Sections per release: **CLI**, **Telegram**, **Build & CI**,
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-29
+
+Sibling-binary release. Adds `ripwn-quill` under `apps/ripwn-quill/`,
+shipped in the same install zip as `ripwn.exe`. `ripwn.exe` bumps to
+`v1.1.0` so `ripwn --version` matches the release tag; its code did not
+change beyond the version string.
+
+### Quill
+- `apps/ripwn-quill/` — new sibling binary **`ripwn-quill` v0.1.0**, the
+  loveletter operator console. Speaks the `LLR1` control contract (length-
+  prefixed framing, one-request-per-line, UTF-8, 8 KiB cap) over a unix
+  socket (POSIX) or loopback TCP (both OSes), one-shot for agents and
+  interactive for teammates. Exit codes `0` ok, `1` usage, `2` transport,
+  `3` the server answered `err`. Replies on stdout, banner and diagnostics
+  on stderr, `--json` for exactly one object per reply (never colour),
+  `--color=auto|always|never`, `NO_COLOR` honoured, `--ascii` fallback.
+  Promoted byte-identical from `E:\ripwned_tool\projects\ripwn-quill/`
+  (tag `tool/ripwn-quill-v0.1.0`): same `src/quill.c`, same
+  `tests/quill_scenarios.py`, same `SPEC.md`.
+- Sibling, not subtool: invoked as `ripwn-quill`, not `ripwn --quill`.
+  Shares the install directory, the brand (`ripwned`), the author stamp
+  (`Crystub`) and the Matrix Vector CLI v1.0 palette with `ripwn.exe`;
+  shares no C with it. Rationale in `docs/architecture.md`
+  (Sibling binaries) and `apps/ripwn-quill/README.md`.
+- Status: **bench-verified** (23/23 `tests/quill_scenarios.py` against an
+  `LLR1` stub; negative control `QUILL_TEST_BREAK=1` exits non-zero with 1
+  failure; `tcp 127.0.0.1:…` loopback round-trip against a live
+  `c2_server.py` control endpoint). Not yet run against a VPS.
+
+### Build & CI
+- `apps/ripwn-quill/build.cmd`: `clang-cl /W4 /WX /O2 /MT /TC /std:c11`,
+  `-fuse-ld=lld`, `ws2_32.lib`, defaults output to `<repo-root>\bin\` so
+  the release stage finds both binaries in the same place. Same warning
+  level and linker as `scripts\build.cmd`.
+- `scripts\make_release.ps1`: builds `bin\ripwn-quill.exe` alongside
+  `bin\ripwn.exe` (both rebuilt under `-Rebuild` or if either is missing),
+  reports both versions, stages both into the zip under `bin\`, and
+  extends the short README with a `ripwn-quill` quick-start block plus a
+  sibling-binary note. The release zip gains one line: `bin\ripwn-quill.exe`.
+- `.github\workflows\ci.yml`: builds `ripwn-quill.exe` through
+  `apps\ripwn-quill\build.cmd`, smokes `--version` and `--help`, and runs
+  `apps\ripwn-quill\tests\quill_scenarios.py bin\ripwn-quill.exe` — 23
+  scenarios against a stdlib `LLR1` stub, no live server needed.
+
+### Documentation
+- `docs/tools/quill.md`: new user reference for `ripwn-quill`.
+- `docs/architecture.md`: `apps/` is no longer reserved; the new **Sibling
+  binaries** section records the rationale for keeping `ripwn-quill` out of
+  the `--<tag>` dispatcher (runtime-shape and platform mismatch, no shared
+  code, independent release cadence) and the five-point sibling-binary
+  pattern that any future sibling follows.
+- `docs/index.md` and `README.md` Tools table: add the
+  `Loveletter operator console` row with `ripwn-quill` invocation; the
+  README's Quick start, Install layout and Supported platforms sections
+  record the sibling binary and the `apps/` carve-out.
+- `apps/ripwn-quill/README.md` + `SPEC.md`: in-tree reference and the v0.1
+  design spec carried into the public repo.
+
 ## [1.0.0] — 2026-12-26
 
 First public release. The `ripwn` toolkit binary with one subtool, `--tg`,

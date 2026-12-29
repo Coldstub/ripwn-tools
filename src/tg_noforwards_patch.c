@@ -67,7 +67,7 @@
 #define TOOL_NAME       L"ripwn"
 #define TOOL_SUBTOOL    L"--tg"
 #define TOOL_INVOCATION TOOL_NAME L" " TOOL_SUBTOOL
-#define TOOL_VERSION    L"1.0.0"
+#define TOOL_VERSION    L"1.1.0"
 #define TOOL_VERSION_TAG L"v" TOOL_VERSION
 #define TOOL_DESC       L"RAM Patching Utility"
 #define TOOL_AUTHOR     L"Crystub"
@@ -762,7 +762,7 @@ static void emit_nfo(int which)
 
     emit_one(which, TK_TEXT, false, L"");
 
-    // Rule reads: ───[ ripwn --tg v1.0.0 ]────────  — TOOL_NAME and TOOL_SUBTOOL
+    // Rule reads: ───[ ripwn --tg v1.1.0 ]────────  — TOOL_NAME and TOOL_SUBTOOL
     // carry different token colours so --tg stays visually distinct from the
     // toolkit brand.
     tail_len = banner_font_effective()->width - 3

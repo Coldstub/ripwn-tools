@@ -1,6 +1,6 @@
 # ripwn --tg (Telegram noforwards patcher)
 
-**ripwn v1.0.0** · subtool `--tg` · Written by Crystub · Published by ripwned ·
+**ripwn v1.1.0** · subtool `--tg` · Written by Crystub · Published by ripwned ·
 <https://ripwned.rip>
 
 A command-line RAM patcher for the client-side "Restrict saving content"
@@ -39,7 +39,7 @@ section of `tg_noforwards_patch.c`; no shared theme library is extracted yet
 - **Identity.** Banner carries the figlet `RIPWNED` mark in one of three
   selectable fonts — `--font slant`, `--font elite`, `--font doom` (the
   default) — with a per-column green→purple gradient, and under it a
-  scene-style NFO block: a rule reading `───[ ripwn --tg v1.0.0 ]───` across
+  scene-style NFO block: a rule reading `───[ ripwn --tg v1.1.0 ]───` across
   that font's art width (the toolkit brand in TK_BRAND, the `--tg` subtool
   selector in TK_ACTION, the version in TK_VALUE), then dot-aligned
   `type` / `code` / `release` / `www` fields carrying the descriptor,
@@ -50,7 +50,7 @@ section of `tg_noforwards_patch.c`; no shared theme library is extracted yet
   elite draws doom's art.
 - **Banner sizes by context.** A full (art + NFO block) for an interactive
   patch run on a console; B compact (`[ ripwned_ ]` + identity) for `--hash` /
-  `--list-builds` on a console; C minimal (`ripwn v1.0.0`) once stdout is
+  `--list-builds` on a console; C minimal (`ripwn v1.1.0`) once stdout is
   redirected or piped. `--help` uses the brand head + USAGE/OPTIONS/PROJECT
   layout.
 - **Semantic color.** Only level tags, section headers, state words, values
@@ -111,7 +111,7 @@ Redirected / piped (minimal banner, plain, results on stdout):
 
 ```
 > ripwn.exe --tg
-ripwn v1.0.0
+ripwn v1.1.0
 [ TARGET ]
 Telegram.exe pid <pid>
   image   <path>\Telegram.exe
@@ -156,7 +156,7 @@ file hash not checked)` instead.
 | `--color=<mode>` | `always`, `never` or `auto` (default `auto`); `always` also forces the full banner |
 | `--font <name>` | banner art: `slant`, `elite` or `doom` (default `doom`) |
 | `--tg` | select the Telegram subtool (required; every other mode flag below is a Telegram sub-flag and needs `--tg`) |
-| `-V`, `--version` | print `ripwn v1.0.0` and exit |
+| `-V`, `--version` | print `ripwn v1.1.0` and exit |
 | `-h`, `--help` | the branded help page (USAGE / OPTIONS / PROJECT) |
 
 Exit codes: `0` ok, `1` usage, `2` system error, `3` validation failure

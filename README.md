@@ -3,8 +3,10 @@
 [![ci](https://github.com/Coldstub/ripwn-tools/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Coldstub/ripwn-tools/actions/workflows/ci.yml)
 
 **Reverse · Build · Break · Document.** A monorepo of small CLI utilities for
-authorised reverse-engineering and systems-programming work on Windows. One
-binary, one subtool per `--<tag>` flag, one place to add the next one.
+authorised reverse-engineering and systems-programming work on Windows. A main
+`ripwn.exe` dispatches its subtools through `--<tag>` flags, and standalone
+sibling binaries (`ripwn-quill` today) ship in the same install directory
+when their runtime shape or target platform does not fit the main CLI.
 
 **License**: [MIT](LICENSE) · **Author**: Crystub · **Brand**: ripwned —
 [ripwned.rip](https://ripwned.rip)
@@ -13,9 +15,10 @@ binary, one subtool per `--<tag>` flag, one place to add the next one.
 
 ## Tools
 
-| Tool | What it does | Platform | Status | Reference |
-|---|---|---|---|---|
-| `--tg` | RAM patcher for Telegram Desktop x64 "Restrict saving content" (noforwards) gates. File on disk is never written; restart restores. | Windows x64 | Available | [docs/tools/telegram.md](docs/tools/telegram.md) |
+| Tool | Invocation | What it does | Platform | Status | Reference |
+|---|---|---|---|---|---|
+| Telegram noforwards patcher | `ripwn --tg` | RAM patcher for Telegram Desktop x64 "Restrict saving content" (noforwards) gates. File on disk is never written; restart restores. | Windows x64 | Available | [docs/tools/telegram.md](docs/tools/telegram.md) |
+| Loveletter operator console | `ripwn-quill` | Terminal client for the `LLR1` control contract — unix socket or loopback TCP, one-shot for agents, interactive for teammates. | Windows x64 (POSIX source carried) | v0.1.0 (bench-verified; not yet run against a VPS) | [docs/tools/quill.md](docs/tools/quill.md) |
 
 ## Install
 
@@ -86,22 +89,34 @@ ripwn --tg --hash <path\to\Telegram.exe>       identify a binary by its sha256
 ripwn --tg --check --all --pid <N>             read-only verify a live process
 ripwn --tg --all --pid <N>                     apply every gate for the --all set
 ripwn --tg --restore --all --pid <N>           write the original bytes back
+
+ripwn-quill --help                             show every flag and verb
+ripwn-quill --version                          print the version and exit
+ripwn-quill --tcp 127.0.0.1:9444 sessions      one-shot verb over loopback TCP
+ripwn-quill --tcp 127.0.0.1:9444 --json status one object per reply, never colour
+ripwn-quill --socket /run/loveletter/control.sock  interactive console (POSIX)
 ```
 
-The `--<tag>` flag is required — every invocation addresses one subtool.
-`--help` and `--version` bypass the gate. A bare `ripwn` prints help and
-exits with usage (code 1).
+For `ripwn`, the `--<tag>` flag is required — every invocation addresses
+one subtool. `--help` and `--version` bypass the gate. A bare `ripwn`
+prints help and exits with usage (code 1).
+
+`ripwn-quill` is a sibling binary, not a subtool: it is invoked by its
+own name. It shares the install directory, the brand and the presentation
+contract with `ripwn.exe`, and shares no code. See
+[docs/architecture.md](docs/architecture.md) for the sibling-binary
+rationale.
 
 Exit codes: `0` ok, `1` usage, `2` system error, `3` validation failure
 (unknown build or unexpected bytes; nothing is written).
 
 ## Supported platforms
 
-Windows x64. The subtool catalogue is Windows-only by nature — the one
-tool today patches the Windows build of Telegram Desktop; any future
-subtool for a Windows-only target lands here, and anything that makes
-sense cross-platform would get its own standalone program under `apps/`
-rather than being wedged into this CLI.
+Windows x64. The `--tg` subtool and the shipped `ripwn-quill` binary are
+built for Windows; `apps/ripwn-quill/src/quill.c` carries a POSIX branch
+for a Linux build, which is not in the release zip. Cross-platform tools
+that do not fit the main CLI land under `apps/` with their own build and
+release cadence rather than being wedged into `ripwn.exe`.
 
 ## Documentation
 
@@ -132,7 +147,9 @@ Successful build is exit 0, no output. Output is `bin\ripwn.exe`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the issue and pull-request
 shape, the "adding a new Telegram build record" recipe, and the "adding
-a new subtool" sketch.
+a new subtool" sketch. A new standalone sibling binary lands under
+`apps/<name>/` with its own `build.cmd` and tests, the way
+`apps/ripwn-quill/` does.
 
 ---
 

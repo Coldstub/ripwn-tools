@@ -56,6 +56,28 @@ jobs:
       - name: Smoke --tg --list-builds (registry parses)
         run: bin\ripwn.exe --tg --list-builds
 
+      - name: Build ripwn-quill.exe (sibling binary)
+        run: apps\ripwn-quill\build.cmd
+        # Same strict flags as scripts\build.cmd. Lands bin\ripwn-quill.exe.
+
+      - name: Confirm quill binary layout
+        run: |
+          dir bin
+          if not exist bin\ripwn-quill.exe (
+            echo apps\ripwn-quill\build.cmd did not produce bin\ripwn-quill.exe
+            exit /b 1
+          )
+
+      - name: Smoke ripwn-quill --version
+        run: bin\ripwn-quill.exe --version
+
+      - name: Smoke ripwn-quill --help
+        run: bin\ripwn-quill.exe --help
+
+      - name: ripwn-quill scenarios (LLR1 stub; stdlib only, no server)
+        shell: pwsh
+        run: python apps\ripwn-quill\tests\quill_scenarios.py bin\ripwn-quill.exe
+
       - name: verify_sites — schema + envelope on every record (no binary needed)
         # --schema-only parses every registry/*/*.json and runs the engine's
         # envelope check (schema=1, <=8 sites, orig<=128, patch<=16<=orig, set
